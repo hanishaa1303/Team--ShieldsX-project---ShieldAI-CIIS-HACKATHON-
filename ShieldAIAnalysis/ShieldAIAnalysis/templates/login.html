@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Login - ShieldAI{% endblock %}
+
+{% block content %}
+<div class="min-vh-100 d-flex align-items-center">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-4">
+                <div class="card bg-dark border-secondary">
+                    <div class="card-header text-center">
+                        <i class="fas fa-shield-alt text-info mb-2" style="font-size: 2rem;"></i>
+                        <h4 class="mb-0">ShieldAI Login</h4>
+                    </div>
+                    <div class="card-body">
+                        <form id="loginForm" method="POST">
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="email" name="email" required>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="password" class="form-label">Password</label>
+                                <div class="input-group">
+                                    <input type="password" class="form-control" id="password" name="password" required>
+                                    <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary" id="loginBtn">
+                                    <i class="fas fa-sign-in-alt me-2"></i>Login
+                                </button>
+                            </div>
+                        </form>
+                        
+                        <hr>
+                        
+                        <div class="text-center">
+                            <p class="mb-0">Don't have an account?</p>
+                            <a href="{{ url_for('auth.signup') }}" class="btn btn-outline-light btn-sm">
+                                <i class="fas fa-user-plus me-1"></i>Sign Up
+                            </a>
+                        </div>
+                        
+                        <!-- Demo Credentials -->
+                        <div class="mt-3">
+                            <div class="alert alert-info" role="alert">
+                                <small>
+                                    <strong>Demo Credentials:</strong><br>
+                                    Email: admin@shieldai.com<br>
+                                    Password: admin123
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+<script>
+// Toggle password visibility
+document.getElementById('togglePassword').addEventListener('click', function() {
+    const password = document.getElementById('password');
+    const icon = this.querySelector('i');
+    
+    if (password.type === 'password') {
+        password.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        password.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
+});
+</script>
+{% endblock %}

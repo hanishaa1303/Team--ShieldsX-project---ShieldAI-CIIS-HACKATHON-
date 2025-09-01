@@ -1,0 +1,405 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - ShieldAI{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-file-alt me-2"></i>Reports & Analytics</h2>
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-info btn-sm" id="refreshReports">
+                    <i class="fas fa-sync-alt me-1"></i>Refresh
+                </button>
+                <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#newReportModal">
+                    <i class="fas fa-plus me-1"></i>New Report
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Report Statistics -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary border-0">
+            <div class="card-body text-center text-white">
+                <h3 class="mb-1">{{ user_reports|length }}</h3>
+                <p class="mb-0"><i class="fas fa-user me-1"></i>My Reports</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info border-0">
+            <div class="card-body text-center text-white">
+                <h3 class="mb-1">{{ all_reports|length }}</h3>
+                <p class="mb-0"><i class="fas fa-list me-1"></i>Total Reports</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning border-0">
+            <div class="card-body text-center text-white">
+                <h3 class="mb-1">{{ all_reports|selectattr("status", "equalto", "draft")|list|length }}</h3>
+                <p class="mb-0"><i class="fas fa-edit me-1"></i>Draft</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success border-0">
+            <div class="card-body text-center text-white">
+                <h3 class="mb-1">{{ all_reports|selectattr("status", "equalto", "completed")|list|length }}</h3>
+                <p class="mb-0"><i class="fas fa-check me-1"></i>Completed</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- My Reports -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card bg-dark border-secondary">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-user me-2"></i>My Reports</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover">
+                        <thead>
+                            <tr>
+                                <th>Report ID</th>
+                                <th>Title</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Priority</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if user_reports %}
+                                {% for report in user_reports %}
+                                <tr>
+                                    <td><code>{{ report.report_id }}</code></td>
+                                    <td>{{ report.title }}</td>
+                                    <td><span class="badge bg-info">{{ report.report_type.replace('_', ' ').title() }}</span></td>
+                                    <td>
+                                        <span class="badge {% if report.status == 'completed' %}bg-success{% elif report.status == 'in_progress' %}bg-warning{% else %}bg-secondary{% endif %}">
+                                            {{ report.status.replace('_', ' ').title() }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge {% if report.priority == 'high' %}bg-danger{% elif report.priority == 'medium' %}bg-warning{% else %}bg-success{% endif %}">
+                                            {{ report.priority.title() }}
+                                        </span>
+                                    </td>
+                                    <td class="text-muted">{{ report.created_at.strftime('%Y-%m-%d') if report.created_at else 'N/A' }}</td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <button class="btn btn-outline-primary" onclick="viewReport({{ report.id }})">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="btn btn-outline-warning" onclick="editReport({{ report.id }})">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-outline-success" onclick="downloadReport({{ report.id }})">
+                                                <i class="fas fa-download"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted py-4">
+                                        <i class="fas fa-info-circle me-2"></i>No reports created yet
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- All Reports (Admin View) -->
+{% if current_user.role == 'admin' %}
+<div class="row">
+    <div class="col-12">
+        <div class="card bg-dark border-secondary">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-list me-2"></i>All Reports</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover">
+                        <thead>
+                            <tr>
+                                <th>Report ID</th>
+                                <th>Title</th>
+                                <th>Created By</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if all_reports %}
+                                {% for report in all_reports %}
+                                <tr>
+                                    <td><code>{{ report.report_id }}</code></td>
+                                    <td>{{ report.title }}</td>
+                                    <td>{{ report.creator.username if report.creator else 'Unknown' }}</td>
+                                    <td><span class="badge bg-info">{{ report.report_type.replace('_', ' ').title() }}</span></td>
+                                    <td>
+                                        <span class="badge {% if report.status == 'completed' %}bg-success{% elif report.status == 'in_progress' %}bg-warning{% else %}bg-secondary{% endif %}">
+                                            {{ report.status.replace('_', ' ').title() }}
+                                        </span>
+                                    </td>
+                                    <td class="text-muted">{{ report.created_at.strftime('%Y-%m-%d') if report.created_at else 'N/A' }}</td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <button class="btn btn-outline-primary" onclick="viewReport({{ report.id }})">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="btn btn-outline-success" onclick="downloadReport({{ report.id }})">
+                                                <i class="fas fa-download"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted py-4">
+                                        <i class="fas fa-info-circle me-2"></i>No reports available
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- New Report Modal -->
+<div class="modal fade" id="newReportModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content bg-dark border-secondary">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-plus me-2"></i>Create New Report</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="newReportForm">
+                    <div class="mb-3">
+                        <label for="reportTitle" class="form-label">Report Title *</label>
+                        <input type="text" class="form-control" id="reportTitle" name="title" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="reportDescription" class="form-label">Description</label>
+                        <textarea class="form-control" id="reportDescription" name="description" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="reportType" class="form-label">Report Type *</label>
+                            <select class="form-control" id="reportType" name="report_type" required>
+                                <option value="">Select Type</option>
+                                <option value="daily_summary">Daily Summary</option>
+                                <option value="weekly_analysis">Weekly Analysis</option>
+                                <option value="monthly_report">Monthly Report</option>
+                                <option value="threat_analysis">Threat Analysis</option>
+                                <option value="security_audit">Security Audit</option>
+                                <option value="custom">Custom Report</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="reportPriority" class="form-label">Priority</label>
+                            <select class="form-control" id="reportPriority" name="priority">
+                                <option value="low">Low</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="high">High</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="startDate" class="form-label">Start Date</label>
+                            <input type="date" class="form-control" id="startDate" name="start_date">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="endDate" class="form-label">End Date</label>
+                            <input type="date" class="form-control" id="endDate" name="end_date">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Report Parameters</label>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="includeThreatData" checked>
+                                    <label class="form-check-label" for="includeThreatData">Include Threat Data</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="includeAnalytics" checked>
+                                    <label class="form-check-label" for="includeAnalytics">Include Analytics</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="includeCharts">
+                                    <label class="form-check-label" for="includeCharts">Include Charts</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="includeRecommendations">
+                                    <label class="form-check-label" for="includeRecommendations">Include Recommendations</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Create Report
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Report View Modal -->
+<div class="modal fade" id="reportViewModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content bg-dark border-secondary">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-file-alt me-2"></i>Report Details</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="reportViewContent">
+                <!-- Content will be loaded dynamically -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="downloadCurrentReport">
+                    <i class="fas fa-download me-2"></i>Download
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// New Report Form
+document.getElementById('newReportForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const data = Object.fromEntries(formData);
+    
+    // Add parameters
+    data.parameters = {
+        include_threat_data: document.getElementById('includeThreatData').checked,
+        include_analytics: document.getElementById('includeAnalytics').checked,
+        include_charts: document.getElementById('includeCharts').checked,
+        include_recommendations: document.getElementById('includeRecommendations').checked
+    };
+    
+    fetch('/api/create-report', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            // Close modal and refresh page
+            bootstrap.Modal.getInstance(document.getElementById('newReportModal')).hide();
+            location.reload();
+        } else {
+            alert('Error creating report: ' + (result.error || 'Unknown error'));
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error creating report');
+    });
+});
+
+function viewReport(reportId) {
+    // Mock report view functionality
+    const content = `
+        <div class="row">
+            <div class="col-md-6">
+                <h6>Report ID</h6>
+                <p><code>RPT-${reportId}</code></p>
+            </div>
+            <div class="col-md-6">
+                <h6>Created</h6>
+                <p>${new Date().toLocaleDateString()}</p>
+            </div>
+        </div>
+        <div class="mb-3">
+            <h6>Title</h6>
+            <p>Threat Analysis Report</p>
+        </div>
+        <div class="mb-3">
+            <h6>Description</h6>
+            <p>Comprehensive analysis of detected threats and security metrics.</p>
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                <h6>Type</h6>
+                <span class="badge bg-info">Threat Analysis</span>
+            </div>
+            <div class="col-md-4">
+                <h6>Status</h6>
+                <span class="badge bg-success">Draft</span>
+            </div>
+            <div class="col-md-4">
+                <h6>Priority</h6>
+                <span class="badge bg-warning">Medium</span>
+            </div>
+        </div>
+    `;
+    
+    document.getElementById('reportViewContent').innerHTML = content;
+    const modal = new bootstrap.Modal(document.getElementById('reportViewModal'));
+    modal.show();
+}
+
+function editReport(reportId) {
+    // Redirect to edit page or open edit modal
+    alert(`Edit functionality for report ${reportId} will be implemented`);
+}
+
+function downloadReport(reportId) {
+    // Download report as PDF or other format
+    alert(`Download functionality for report ${reportId} will be implemented`);
+}
+
+// Set default dates
+document.addEventListener('DOMContentLoaded', function() {
+    const today = new Date();
+    const lastWeek = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+    
+    document.getElementById('startDate').value = lastWeek.toISOString().split('T')[0];
+    document.getElementById('endDate').value = today.toISOString().split('T')[0];
+});
+</script>
+{% endblock %}

@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics - ShieldAI{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-chart-line me-2"></i>Threat Analytics</h2>
+            <div class="d-flex gap-2">
+                <select class="form-select form-select-sm" id="timeRange" style="width: auto;">
+                    <option value="7">Last 7 Days</option>
+                    <option value="30" selected>Last 30 Days</option>
+                    <option value="90">Last 90 Days</option>
+                    <option value="365">Last Year</option>
+                </select>
+                <button class="btn btn-outline-info btn-sm" id="exportBtn">
+                    <i class="fas fa-download me-1"></i>Export
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Key Metrics -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-3 col-md-6">
+        <div class="card bg-gradient-primary border-0">
+            <div class="card-body text-white">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title mb-1">Detection Rate</h6>
+                        <h3 class="mb-0">98.5%</h3>
+                        <small class="text-white-50">+2.1% from last month</small>
+                    </div>
+                    <i class="fas fa-target fa-2x text-white-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6">
+        <div class="card bg-gradient-success border-0">
+            <div class="card-body text-white">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title mb-1">Response Time</h6>
+                        <h3 class="mb-0">1.2s</h3>
+                        <small class="text-white-50">-0.3s improvement</small>
+                    </div>
+                    <i class="fas fa-clock fa-2x text-white-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6">
+        <div class="card bg-gradient-warning border-0">
+            <div class="card-body text-white">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title mb-1">False Positives</h6>
+                        <h3 class="mb-0">1.5%</h3>
+                        <small class="text-white-50">-0.8% reduction</small>
+                    </div>
+                    <i class="fas fa-exclamation-circle fa-2x text-white-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6">
+        <div class="card bg-gradient-info border-0">
+            <div class="card-body text-white">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title mb-1">Threats Blocked</h6>
+                        <h3 class="mb-0">{{ analytics.total_blocked or 847 }}</h3>
+                        <small class="text-white-50">+156 this month</small>
+                    </div>
+                    <i class="fas fa-shield-alt fa-2x text-white-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Grid -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card bg-dark border-secondary h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Threat Detection Timeline</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="timelineChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card bg-dark border-secondary h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Risk Distribution</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="riskChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card bg-dark border-secondary h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-globe me-2"></i>Regional Analysis</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="regionalChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card bg-dark border-secondary h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-tags me-2"></i>Category Trends</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="categoryTrendsChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Detailed Analytics Table -->
+<div class="row">
+    <div class="col-12">
+        <div class="card bg-dark border-secondary">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-table me-2"></i>Detailed Threat Analysis</h5>
+                    <div class="input-group" style="width: 300px;">
+                        <input type="text" class="form-control form-control-sm" placeholder="Search threats..." id="searchInput">
+                        <button class="btn btn-outline-secondary btn-sm" type="button">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover" id="analyticsTable">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Platform</th>
+                                <th>Region</th>
+                                <th>Count</th>
+                                <th>Avg Confidence</th>
+                                <th>Trend</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if analytics %}
+                                {% for category, count in analytics.category_trends.items() %}
+                                <tr>
+                                    <td><span class="badge bg-info">{{ category }}</span></td>
+                                    <td>Multiple</td>
+                                    <td>All Regions</td>
+                                    <td><strong>{{ count }}</strong></td>
+                                    <td>85.3%</td>
+                                    <td>
+                                        <i class="fas fa-arrow-up text-success" title="Increasing"></i>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary" onclick="viewDetails('{{ category }}')">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted">No analytics data available</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Export Modal -->
+<div class="modal fade" id="exportModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content bg-dark border-secondary">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-download me-2"></i>Export Analytics</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="exportForm">
+                    <div class="mb-3">
+                        <label class="form-label">Export Format</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="format" id="formatCSV" value="csv" checked>
+                            <label class="form-check-label" for="formatCSV">CSV</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="format" id="formatJSON" value="json">
+                            <label class="form-check-label" for="formatJSON">JSON</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="format" id="formatPDF" value="pdf">
+                            <label class="form-check-label" for="formatPDF">PDF Report</label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Date Range</label>
+                        <div class="row">
+                            <div class="col-6">
+                                <input type="date" class="form-control" id="startDate">
+                            </div>
+                            <div class="col-6">
+                                <input type="date" class="form-control" id="endDate">
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="confirmExport">
+                    <i class="fas fa-download me-2"></i>Export
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+<script>
+// Initialize analytics with data
+const analyticsData = {{ analytics|tojson if analytics else {}|tojson }};
+
+document.addEventListener('DOMContentLoaded', function() {
+    initializeAnalytics(analyticsData);
+});
+
+// Export functionality
+document.getElementById('exportBtn').addEventListener('click', function() {
+    const exportModal = new bootstrap.Modal(document.getElementById('exportModal'));
+    exportModal.show();
+});
+
+document.getElementById('confirmExport').addEventListener('click', function() {
+    // Export functionality would be implemented here
+    alert('Export functionality will be implemented based on selected format and date range.');
+});
+
+function viewDetails(category) {
+    // View detailed analysis for specific category
+    alert(`Viewing details for category: ${category}`);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,41 @@
+id,text,category,platform,region,risk_keywords_count,follower_count,timestamp
+1,New university opens with advanced research facilities,education,whatsapp,central,3,35639,2024-12-18 07:00:58
+2,Student scholarship program launched for underprivileged,education,facebook,south,1,23874,2025-02-09 07:00:58
+3,Online learning platform gains popularity among students,education,telegram,central,0,16942,2024-12-23 07:00:58
+4,Educational technology revolution in rural schools,education,instagram,east,1,27396,2025-02-10 07:00:58
+5,Teacher training program shows promising results,education,instagram,south,1,28692,2024-12-02 07:00:58
+6,Weather forecast predicts mild temperatures this week,normal_news,whatsapp,north,2,28785,2025-01-31 07:00:58
+7,Local sports team wins championship after tough season,normal_news,facebook,north,4,5245,2025-05-19 07:00:58
+8,New restaurant opens downtown with innovative menu,normal_news,telegram,east,3,35598,2025-03-22 07:00:58
+9,City council approves new park development project,normal_news,whatsapp,south,2,49083,2024-12-04 07:00:58
+10,Traffic improvements reduce commute times significantly,normal_news,facebook,west,3,33474,2025-06-23 07:00:58
+11,Emergency services respond quickly to natural disaster,public_service,telegram,west,0,33708,2025-05-31 07:00:58
+12,Public transportation system receives major upgrade,public_service,facebook,south,2,27554,2025-02-19 07:00:58
+13,Healthcare workers honored for outstanding service,public_service,instagram,west,4,19498,2025-07-20 07:00:58
+14,Fire department launches community safety program,public_service,telegram,north,0,7372,2025-02-14 07:00:58
+15,Police community outreach program builds trust,public_service,telegram,north,0,40883,2025-08-30 07:00:58
+16,Breakthrough in renewable energy technology announced,innovation,facebook,north,4,24081,2024-10-08 07:00:58
+17,AI research leads to medical diagnosis improvements,innovation,telegram,east,1,46916,2025-05-23 07:00:58
+18,Startup develops revolutionary waste management solution,innovation,twitter,west,3,18950,2024-09-22 07:00:58
+19,Tech company creates jobs in local community,innovation,whatsapp,south,3,32143,2025-07-18 07:00:58
+20,Scientific discovery could change climate research,innovation,telegram,east,1,22295,2025-08-07 07:00:58
+21,Hate speech targeting religious minorities spreads online,communal_hate,whatsapp,central,3,38235,2025-04-22 07:00:58
+22,Discriminatory content against ethnic communities rises,communal_hate,facebook,east,1,11080,2024-11-02 07:00:58
+23,Social media posts incite violence between groups,communal_hate,whatsapp,east,0,42546,2025-02-20 07:00:58
+24,Inflammatory rhetoric divides community along racial lines,communal_hate,twitter,south,2,9675,2025-05-09 07:00:58
+25,Extremist groups promote intolerance and division,communal_hate,twitter,south,2,12970,2024-11-02 07:00:58
+26,Conspiracy theories undermine trust in government,anti_institution,twitter,south,2,23156,2025-02-10 07:00:58
+27,False claims about election integrity spread rapidly,anti_institution,whatsapp,south,0,17559,2024-09-19 07:00:58
+28,Misinformation about public health measures circulates,anti_institution,telegram,south,4,20798,2025-08-18 07:00:58
+29,Anti-vaccination rhetoric creates public health risks,anti_institution,facebook,south,0,22698,2025-05-17 07:00:58
+30,Extremist content targets democratic institutions,anti_institution,whatsapp,central,3,39247,2024-12-30 07:00:58
+31,False news stories mislead public about current events,misinformation,instagram,west,3,33071,2025-04-24 07:00:58
+32,Doctored images spread incorrect information online,misinformation,telegram,north,3,14655,2025-06-21 07:00:58
+33,Fake statistics manipulate public opinion on issues,misinformation,twitter,north,3,38786,2024-09-15 07:00:58
+34,Misleading headlines distort factual reporting,misinformation,whatsapp,south,2,26590,2025-04-13 07:00:58
+35,Fabricated quotes attributed to public figures,misinformation,facebook,north,1,20558,2024-10-07 07:00:58
+36,Extremist groups promote territorial independence illegally,separatist,twitter,north,2,9952,2025-03-07 07:00:58
+37,Violent separatist movements threaten national unity,separatist,telegram,east,0,24668,2025-08-22 07:00:58
+38,Radical factions call for armed resistance,separatist,instagram,east,0,34435,2025-03-12 07:00:58
+39,Anti-government militias recruit new members,separatist,facebook,east,2,1763,2025-06-20 07:00:58
+40,Seditious content encourages civil disobedience,separatist,whatsapp,central,4,2116,2024-11-28 07:00:58

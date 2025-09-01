@@ -1,0 +1,433 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - ShieldAI{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-cog me-2"></i>Settings</h2>
+            <button class="btn btn-outline-success btn-sm" id="saveAllSettings">
+                <i class="fas fa-save me-1"></i>Save All Changes
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- User Profile Settings -->
+    <div class="col-lg-6 mb-4">
+        <div class="card bg-dark border-secondary h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-user me-2"></i>Profile Settings</h5>
+            </div>
+            <div class="card-body">
+                <form id="profileForm">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username</label>
+                        <input type="text" class="form-control" id="username" value="{{ user.username }}" readonly>
+                        <small class="form-text text-muted">Username cannot be changed</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" value="{{ user.email }}">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="fullName" class="form-label">Full Name</label>
+                        <input type="text" class="form-control" id="fullName" value="{{ user.full_name or '' }}">
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="department" class="form-label">Department</label>
+                            <select class="form-control" id="department">
+                                <option value="">Select Department</option>
+                                <option value="security" {% if user.department == 'security' %}selected{% endif %}>Security</option>
+                                <option value="it" {% if user.department == 'it' %}selected{% endif %}>IT</option>
+                                <option value="operations" {% if user.department == 'operations' %}selected{% endif %}>Operations</option>
+                                <option value="management" {% if user.department == 'management' %}selected{% endif %}>Management</option>
+                                <option value="other" {% if user.department == 'other' %}selected{% endif %}>Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="phone" class="form-label">Phone</label>
+                            <input type="tel" class="form-control" id="phone" value="{{ user.phone or '' }}">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>Update Profile
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Security Settings -->
+    <div class="col-lg-6 mb-4">
+        <div class="card bg-dark border-secondary h-100">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-shield-alt me-2"></i>Security Settings</h5>
+            </div>
+            <div class="card-body">
+                <form id="securityForm">
+                    <div class="mb-3">
+                        <label for="currentPassword" class="form-label">Current Password</label>
+                        <input type="password" class="form-control" id="currentPassword" placeholder="Enter current password">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="newPassword" class="form-label">New Password</label>
+                        <input type="password" class="form-control" id="newPassword" placeholder="Enter new password">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="confirmPassword" class="form-label">Confirm New Password</label>
+                        <input type="password" class="form-control" id="confirmPassword" placeholder="Confirm new password">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="enableTwoFactor">
+                            <label class="form-check-label" for="enableTwoFactor">
+                                Enable Two-Factor Authentication
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-warning">
+                        <i class="fas fa-key me-2"></i>Update Password
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- System Settings (Admin Only) -->
+    {% if user.role == 'admin' %}
+    <div class="col-lg-6 mb-4">
+        <div class="card bg-dark border-secondary">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-server me-2"></i>System Settings</h5>
+            </div>
+            <div class="card-body">
+                <form id="systemForm">
+                    <div class="mb-3">
+                        <label for="confidenceThreshold" class="form-label">Detection Confidence Threshold</label>
+                        <input type="range" class="form-range" id="confidenceThreshold" min="0.1" max="1.0" step="0.1" value="0.7">
+                        <div class="d-flex justify-content-between">
+                            <small class="text-muted">0.1 (Low)</small>
+                            <small class="text-muted">1.0 (High)</small>
+                        </div>
+                        <div class="text-center mt-1">
+                            <span id="confidenceValue" class="badge bg-info">0.7</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="detectionSensitivity" class="form-label">Detection Sensitivity</label>
+                        <input type="range" class="form-range" id="detectionSensitivity" min="0.1" max="1.0" step="0.1" value="0.8">
+                        <div class="d-flex justify-content-between">
+                            <small class="text-muted">0.1 (Low)</small>
+                            <small class="text-muted">1.0 (High)</small>
+                        </div>
+                        <div class="text-center mt-1">
+                            <span id="sensitivityValue" class="badge bg-warning">0.8</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="autoRetraining" checked>
+                            <label class="form-check-label" for="autoRetraining">
+                                Enable Automatic Model Retraining
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="realTimeAlerts" checked>
+                            <label class="form-check-label" for="realTimeAlerts">
+                                Enable Real-time Threat Alerts
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-cog me-2"></i>Update System Settings
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Model Settings (Admin Only) -->
+    {% if user.role == 'admin' %}
+    <div class="col-lg-6 mb-4">
+        <div class="card bg-dark border-secondary">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-brain me-2"></i>AI Model Settings</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6>Model Status</h6>
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="badge {% if model_status.is_trained %}bg-success{% else %}bg-danger{% endif %} me-2">
+                            {% if model_status.is_trained %}Trained{% else %}Not Trained{% endif %}
+                        </span>
+                        <small class="text-muted">
+                            Model file exists: {% if model_status.model_exists %}Yes{% else %}No{% endif %}
+                        </small>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <h6>Threat Categories</h6>
+                    <div class="d-flex flex-wrap gap-1">
+                        {% for category in model_status.categories %}
+                            <span class="badge bg-info">{{ category }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <div class="d-grid gap-2">
+                    <button type="button" class="btn btn-primary" id="trainModelBtn">
+                        <i class="fas fa-cog me-2"></i>Train Model
+                    </button>
+                    <button type="button" class="btn btn-outline-warning" id="resetModelBtn">
+                        <i class="fas fa-redo me-2"></i>Reset Model
+                    </button>
+                    <button type="button" class="btn btn-outline-info" id="testModelBtn">
+                        <i class="fas fa-vial me-2"></i>Test Model
+                    </button>
+                </div>
+                
+                <div id="modelTrainingProgress" class="mt-3" style="display: none;">
+                    <div class="progress">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%"></div>
+                    </div>
+                    <div class="text-center mt-2">
+                        <small id="progressText">Initializing...</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Notification Settings -->
+<div class="row">
+    <div class="col-12">
+        <div class="card bg-dark border-secondary">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-bell me-2"></i>Notification Settings</h5>
+            </div>
+            <div class="card-body">
+                <form id="notificationForm">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h6>Email Notifications</h6>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="emailThreats" checked>
+                                <label class="form-check-label" for="emailThreats">High-priority threats</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="emailReports" checked>
+                                <label class="form-check-label" for="emailReports">Report completion</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="emailDigest">
+                                <label class="form-check-label" for="emailDigest">Daily digest</label>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <h6>Alert Preferences</h6>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="alertSound" checked>
+                                <label class="form-check-label" for="alertSound">Sound alerts</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="alertPopup" checked>
+                                <label class="form-check-label" for="alertPopup">Popup notifications</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="alertBrowser">
+                                <label class="form-check-label" for="alertBrowser">Browser notifications</label>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <h6>Frequency</h6>
+                            <div class="mb-2">
+                                <label for="alertFrequency" class="form-label">Alert Frequency</label>
+                                <select class="form-control" id="alertFrequency">
+                                    <option value="immediate">Immediate</option>
+                                    <option value="hourly">Hourly</option>
+                                    <option value="daily" selected>Daily</option>
+                                    <option value="weekly">Weekly</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <button type="submit" class="btn btn-info">
+                            <i class="fas fa-bell me-2"></i>Update Notifications
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Update range input displays
+document.getElementById('confidenceThreshold').addEventListener('input', function() {
+    document.getElementById('confidenceValue').textContent = this.value;
+});
+
+document.getElementById('detectionSensitivity').addEventListener('input', function() {
+    document.getElementById('sensitivityValue').textContent = this.value;
+});
+
+// Profile form submission
+document.getElementById('profileForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = {
+        email: document.getElementById('email').value,
+        full_name: document.getElementById('fullName').value,
+        department: document.getElementById('department').value,
+        phone: document.getElementById('phone').value
+    };
+    
+    fetch('/api/update-profile', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(formData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAlert('Profile updated successfully', 'success');
+        } else {
+            showAlert('Error updating profile: ' + (data.error || 'Unknown error'), 'danger');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showAlert('Error updating profile', 'danger');
+    });
+});
+
+// Security form submission
+document.getElementById('securityForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const newPassword = document.getElementById('newPassword').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+    
+    if (newPassword !== confirmPassword) {
+        showAlert('Passwords do not match', 'danger');
+        return;
+    }
+    
+    const formData = {
+        current_password: document.getElementById('currentPassword').value,
+        new_password: newPassword
+    };
+    
+    fetch('/api/update-password', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(formData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAlert('Password updated successfully', 'success');
+            this.reset();
+        } else {
+            showAlert('Error updating password: ' + (data.error || 'Unknown error'), 'danger');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showAlert('Error updating password', 'danger');
+    });
+});
+
+// Model training
+document.getElementById('trainModelBtn')?.addEventListener('click', function() {
+    if (!confirm('Are you sure you want to train the model? This may take several minutes.')) {
+        return;
+    }
+    
+    const progressDiv = document.getElementById('modelTrainingProgress');
+    const progressBar = progressDiv.querySelector('.progress-bar');
+    const progressText = document.getElementById('progressText');
+    
+    progressDiv.style.display = 'block';
+    this.disabled = true;
+    
+    fetch('/api/train-model', {
+        method: 'POST'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            progressBar.style.width = '100%';
+            progressText.textContent = `Training completed! Accuracy: ${(data.accuracy * 100).toFixed(1)}%`;
+            progressBar.classList.remove('progress-bar-animated');
+            progressBar.classList.add('bg-success');
+            showAlert('Model trained successfully', 'success');
+        } else {
+            progressBar.classList.add('bg-danger');
+            progressText.textContent = 'Training failed: ' + (data.error || 'Unknown error');
+            showAlert('Model training failed', 'danger');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        progressBar.classList.add('bg-danger');
+        progressText.textContent = 'Training failed due to network error';
+        showAlert('Model training failed', 'danger');
+    })
+    .finally(() => {
+        this.disabled = false;
+    });
+});
+
+function showAlert(message, type) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    const container = document.querySelector('.container-fluid');
+    container.insertBefore(alertDiv, container.firstChild);
+    
+    // Auto-remove after 5 seconds
+    setTimeout(() => {
+        alertDiv.remove();
+    }, 5000);
+}
+</script>
+{% endblock %}
